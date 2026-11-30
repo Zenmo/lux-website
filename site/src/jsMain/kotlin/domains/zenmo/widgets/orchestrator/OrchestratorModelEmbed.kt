@@ -14,18 +14,25 @@ import com.varabyte.kobweb.compose.ui.modifiers.zIndex
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.AppGlobals
 import com.varabyte.kobweb.core.isExporting
+import com.varabyte.kobweb.silk.components.icons.mdi.MdiFullscreen
 import com.varabyte.kobweb.silk.style.toModifier
+import energy.lux.frontend.components.widgets.LangText
 import energy.lux.frontend.components.widgets.LoadingSpinner
 import energy.lux.frontend.components.widgets.onPageLeave
 import energy.lux.frontend.domains.lux.widgets.headings.SubHeaderText
 import energy.lux.frontend.domains.zenmo.widgets.button.PrimaryButton
 import energy.lux.frontend.pages.SiteGlobals
+import kotlinx.browser.document
+import org.jetbrains.compose.web.attributes.ButtonType
+import org.jetbrains.compose.web.attributes.type
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
+import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Text
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.events.Event
 
 /**
  * Run a model on the LUX Orchestrator and show it on this page.
@@ -68,21 +75,68 @@ fun OrchestratorModelEmbed(
         onDispose { observer.disconnect() }
     }
 
-    Div(attrs = OrchestratorEmbedWrapperStyle.toModifier().toAttrs()) {
-        Box(
-            modifier = OrchestratorEmbedStyle.toModifier().then(modifier),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = OrchestratorModelMountStyle.toModifier(),
-                ref = ref { modelElement = it },
-            )
-            ModelStatusOverlay(
-                status = session.status,
-                onLogInClick = session::logIn,
-                onStartAgainClick = session::startAgain,
-            )
+    var frameElement by remember { mutableStateOf<HTMLElement?>(null) }
+    var isFullscreen by remember { mutableStateOf(false) }
+
+    // The user can leave fullscreen without our button, for example with Esc.
+    // Then the browser fires "fullscreenchange", and we turn our fullscreen state off too.
+    DisposableEffect(frameElement) {
+        val frame = frameElement ?: return@DisposableEffect onDispose {}
+        val followBrowser: (Event) -> Unit = { isFullscreen = document.fullscreenElement == frame }
+        document.addEventListener("fullscreenchange", followBrowser)
+        onDispose {
+            document.removeEventListener("fullscreenchange", followBrowser)
+            if (document.fullscreenElement == frame) document.exitFullscreen()
         }
+    }
+
+    Div(attrs = OrchestratorEmbedWrapperStyle.toModifier().toAttrs()) {
+        Column(
+            modifier = OrchestratorEmbedStyle.toModifier().then(modifier),
+            horizontalAlignment = Alignment.End,
+        ) {
+            // Phones mostly can't show a page element fullscreen. The models are made for desktop anyway.
+            if (document.fullscreenEnabled) {
+                FullscreenButton(onClick = {
+                    frameElement?.requestFullscreen()?.catch { error ->
+                        console.warn("Failed to show the model fullscreen", error)
+                    }
+                })
+            }
+            // Box stacks its children: the model, and the status messages on top.
+            Box(
+                modifier = if (isFullscreen) {
+                    OrchestratorFullscreenStyle.toModifier()
+                } else {
+                    OrchestratorFrameStyle.toModifier()
+                },
+                contentAlignment = Alignment.Center,
+                ref = ref { frameElement = it },
+            ) {
+                Box(
+                    modifier = OrchestratorModelMountStyle.toModifier(),
+                    ref = ref { modelElement = it },
+                )
+                ModelStatusOverlay(
+                    status = session.status,
+                    onLogInClick = session::logIn,
+                    onStartAgainClick = session::startAgain,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullscreenButton(onClick: () -> Unit) {
+    Button(
+        attrs = OrchestratorFullscreenButtonStyle.toModifier().toAttrs {
+            type(ButtonType.Button)
+            onClick { onClick() }
+        },
+    ) {
+        LangText(en = "Full screen", nl = "Volledig scherm")
+        MdiFullscreen()
     }
 }
 
