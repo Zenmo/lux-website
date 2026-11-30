@@ -16,6 +16,8 @@ import energy.lux.site.shared.UserInfo
 import kotlinx.browser.document
 import org.jetbrains.compose.web.css.*
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.Node
+import org.w3c.dom.events.Event
 
 
 @Composable
@@ -26,14 +28,19 @@ fun NavBarActionsMenuWidget() {
     var backingElement by remember { mutableStateOf<HTMLElement?>(null) }
 
     LaunchedEffect(Unit) {
-        document.body?.onclick = { event ->
-            val isClickInMenu = backingElement?.contains(event.target as HTMLElement) ?: false
+        userInfo = userService.userInfo()
+    }
 
+    // Close the menu on a click outside it. addEventListener, so other click handlers on the page keep working.
+    DisposableEffect(Unit) {
+        val closeOnClickOutside: (Event) -> Unit = { event ->
+            val isClickInMenu = backingElement?.contains(event.target as? Node) ?: false
             if (!isClickInMenu) {
                 showDropdown = false
             }
         }
-        userInfo = userService.userInfo()
+        document.addEventListener("click", closeOnClickOutside)
+        onDispose { document.removeEventListener("click", closeOnClickOutside) }
     }
 
     Column(
