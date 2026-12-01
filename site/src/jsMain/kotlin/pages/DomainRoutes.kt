@@ -13,6 +13,9 @@ object SiteGlobals {
     val LUX_DOMAIN: String = AppGlobals.getValue("LUX_DOMAIN")
     val ZENMO_DOMAIN: String = AppGlobals.getValue("ZENMO_DOMAIN")
 
+    /** The LUX Orchestrator that runs models in containers, see OrchestratorModelEmbed */
+    val ORCHESTRATOR_URL: String = AppGlobals.getValue("ORCHESTRATOR_URL")
+
     /**
      * In the production and test environments the LUX project-specific
      * subdomains are separated using a dot (.).
