@@ -33,7 +33,11 @@ fun NijmegenHengstdal() {
             SubHeaderText(nijmegenHengstdalModel.label)
         },
         modelContent = {
-            OrchestratorModelEmbed(OrchestratorModel.EMPOWERED)
+            OrchestratorModelEmbed(
+                model = OrchestratorModel.EMPOWERED,
+                title = nijmegenHengstdalModel.label,
+                posterUrl = nijmegenHengstdalModel.imageUrl,
+            )
         },
         footerContent = {
             ZenmoModellerProfileCard(ZenmoTeamMember.NAUD_LOOMANS)

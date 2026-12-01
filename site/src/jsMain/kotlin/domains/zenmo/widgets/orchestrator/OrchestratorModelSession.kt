@@ -8,6 +8,8 @@ import js.promise.catch
 import org.w3c.dom.HTMLElement
 
 sealed interface OrchestratorModelStatus {
+    /** Not started yet. The model starts when the user asks for it, so visitors who only read the page don't use a container. */
+    data object Idle : OrchestratorModelStatus
     data object Loading : OrchestratorModelStatus
     class Running(val session: ActiveModelSession) : OrchestratorModelStatus
     data object Ended : OrchestratorModelStatus
@@ -32,7 +34,7 @@ class OrchestratorModelSession(
     private val versionId: String,
     private val orchestratorUrl: String,
 ) {
-    var status: OrchestratorModelStatus by mutableStateOf(OrchestratorModelStatus.Loading)
+    var status: OrchestratorModelStatus by mutableStateOf(OrchestratorModelStatus.Idle)
         private set
 
     private var element: HTMLElement? = null
@@ -94,6 +96,8 @@ class OrchestratorModelSession(
     /** Stop the model's container. A start that is still busy is stopped when it finishes. */
     fun stop() {
         run++
+        // Nothing was started, so there is nothing to stop.
+        if (status == OrchestratorModelStatus.Idle) return
         (status as? OrchestratorModelStatus.Running)?.session?.endLogged()
         // When the browser restores this page from its back/forward cache, it should offer to start again
         // instead of showing the stopped model as if it were running.

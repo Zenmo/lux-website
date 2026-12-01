@@ -2,47 +2,54 @@ package energy.lux.frontend.domains.zenmo.widgets.orchestrator
 
 import androidx.compose.runtime.*
 import com.varabyte.kobweb.browser.dom.observers.ResizeObserver
+import com.varabyte.kobweb.compose.css.functions.url
 import com.varabyte.kobweb.compose.dom.ref
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.modifiers.backgroundImage
+import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.gap
-import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.position
-import com.varabyte.kobweb.compose.ui.modifiers.zIndex
+import com.varabyte.kobweb.compose.ui.thenIf
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.AppGlobals
 import com.varabyte.kobweb.core.isExporting
 import com.varabyte.kobweb.silk.components.icons.mdi.MdiFullscreen
 import com.varabyte.kobweb.silk.style.toModifier
 import energy.lux.frontend.components.widgets.LangText
-import energy.lux.frontend.components.widgets.LoadingSpinner
 import energy.lux.frontend.components.widgets.onPageLeave
+import energy.lux.frontend.core.services.localization.LocalizedText
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.BlurredModelTeaser
 import energy.lux.frontend.domains.lux.widgets.headings.SubHeaderText
 import energy.lux.frontend.domains.zenmo.widgets.button.PrimaryButton
 import energy.lux.frontend.pages.SiteGlobals
+import energy.lux.frontend.protected.Pending
 import kotlinx.browser.document
 import org.jetbrains.compose.web.attributes.ButtonType
 import org.jetbrains.compose.web.attributes.type
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
-import org.jetbrains.compose.web.dom.Button
-import org.jetbrains.compose.web.dom.Div
-import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Text
+import org.jetbrains.compose.web.dom.*
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.Event
 
 /**
  * Run a model on the LUX Orchestrator and show it on this page.
  *
- * The model's container is stopped when the user leaves the page or closes the tab.
- * For a private model the user is asked to log in first.
+ * Until the model runs, a blurred screenshot with a message is shown, like [BlurredModelTeaser] on AnyLogic pages.
+ * The model starts when the user clicks the start button, and its container is stopped when the user leaves the page
+ * or closes the tab. For a private model the user is asked to log in first.
+ *
+ * @param posterUrl A screenshot of the model. Shown blurred until the model runs, and as a glow behind it.
+ * @param title The model's name, shown in the bar above it
  */
 @Composable
 fun OrchestratorModelEmbed(
     model: OrchestratorModel,
+    posterUrl: String,
+    title: LocalizedText? = null,
     modifier: Modifier = Modifier,
 ) {
     val session = remember(model) {
@@ -50,12 +57,10 @@ fun OrchestratorModelEmbed(
     }
     var modelElement by remember { mutableStateOf<HTMLElement?>(null) }
 
-    DisposableEffect(session, modelElement) {
-        val element = modelElement
-        // Don't start a container while the build prerenders this page.
-        if (element == null || AppGlobals.isExporting) return@DisposableEffect onDispose {}
+    // The model starts from the play button. Here we only stop it when the user leaves.
+    DisposableEffect(session) {
+        if (AppGlobals.isExporting) return@DisposableEffect onDispose {}
 
-        session.start(element)
         val stopListening = onPageLeave { session.stop() }
         onDispose {
             stopListening()
@@ -90,39 +95,90 @@ fun OrchestratorModelEmbed(
         }
     }
 
-    Div(attrs = OrchestratorEmbedWrapperStyle.toModifier().toAttrs()) {
-        Column(
-            modifier = OrchestratorEmbedStyle.toModifier().then(modifier),
-            horizontalAlignment = Alignment.End,
+    val status = session.status
+    val isRunning = status is OrchestratorModelStatus.Running
+
+    // When the model ends while it is fullscreen, show the page again, with the message to start it again.
+    LaunchedEffect(isRunning) {
+        if (!isRunning && frameElement != null && document.fullscreenElement == frameElement)
+            document.exitFullscreen()
+    }
+
+    // The model's window is always on the page, because the model needs an element with a size to start in.
+    // Until the model runs, the window is hidden under the teaser, which has the page's height.
+    Box(
+        modifier = Modifier.fillMaxWidth()
+            .position(Position.Relative)
+    ) {
+        Div(
+            attrs = OrchestratorEmbedWrapperStyle.toModifier()
+                .thenIf(!isRunning, OrchestratorHiddenWindowStyle.toModifier())
+                .toAttrs()
         ) {
-            // Phones mostly can't show a page element fullscreen. The models are made for desktop anyway.
-            if (document.fullscreenEnabled) {
-                FullscreenButton(onClick = {
-                    frameElement?.requestFullscreen()?.catch { error ->
-                        console.warn("Failed to show the model fullscreen", error)
-                    }
-                })
-            }
-            // Box stacks its children: the model, and the status messages on top.
-            Box(
-                modifier = if (isFullscreen) {
-                    OrchestratorFullscreenStyle.toModifier()
-                } else {
-                    OrchestratorFrameStyle.toModifier()
-                },
-                contentAlignment = Alignment.Center,
-                ref = ref { frameElement = it },
-            ) {
-                Box(
-                    modifier = OrchestratorModelMountStyle.toModifier(),
-                    ref = ref { modelElement = it },
+            Column(modifier = OrchestratorEmbedStyle.toModifier().then(modifier)) {
+                Div(
+                    attrs = OrchestratorAmbientStyle.toModifier()
+                        .backgroundImage(url(posterUrl))
+                        .toAttrs()
                 )
-                ModelStatusOverlay(
-                    status = session.status,
+                Column(modifier = OrchestratorWindowStyle.toModifier()) {
+                    ModelTitleBar(
+                        title = title,
+                        isRunning = isRunning,
+                        onFullscreenClick = {
+                            frameElement?.requestFullscreen()?.catch { error ->
+                                console.warn("Failed to show the model fullscreen", error)
+                            }
+                        },
+                    )
+                    Box(
+                        modifier = if (isFullscreen) {
+                            OrchestratorFullscreenStyle.toModifier()
+                        } else {
+                            OrchestratorFrameStyle.toModifier()
+                        },
+                        ref = ref { frameElement = it },
+                    ) {
+                        Box(
+                            modifier = OrchestratorModelMountStyle.toModifier(),
+                            ref = ref { modelElement = it },
+                        )
+                    }
+                }
+            }
+        }
+        if (!isRunning) {
+            BlurredModelTeaser(imgUrl = posterUrl, alt = title?.en ?: "Model") {
+                ModelStatusMessage(
+                    status = status,
+                    onStartClick = { modelElement?.let(session::start) },
                     onLogInClick = session::logIn,
                     onStartAgainClick = session::startAgain,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ModelTitleBar(
+    title: LocalizedText?,
+    isRunning: Boolean,
+    onFullscreenClick: () -> Unit
+) {
+    Div(attrs = OrchestratorTitleBarStyle.toModifier().toAttrs()) {
+        Span(attrs = OrchestratorTitleStyle.toModifier().toAttrs()) {
+            if (title != null) LangText(title)
+        }
+        if (isRunning) {
+            Span(attrs = OrchestratorLiveBadgeStyle.toModifier().toAttrs()) {
+                Span(attrs = OrchestratorLiveDotStyle.toModifier().toAttrs())
+                LangText(en = "Live", nl = "Live")
+            }
+        }
+        // Phones mostly can't show a page element fullscreen. The models are made for desktop anyway.
+        if (document.fullscreenEnabled) {
+            FullscreenButton(onClick = onFullscreenClick)
         }
     }
 }
@@ -141,65 +197,75 @@ private fun FullscreenButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun ModelStatusOverlay(
+private fun ModelStatusMessage(
     status: OrchestratorModelStatus,
+    onStartClick: () -> Unit,
     onLogInClick: () -> Unit,
     onStartAgainClick: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .position(Position.Relative)
-            .zIndex(1)
-    ) {
-        when (status) {
-            is OrchestratorModelStatus.Running -> Unit
-            OrchestratorModelStatus.Loading -> LoadingSpinner()
-            OrchestratorModelStatus.Ended -> MessageWithButton(
-                enText = "The simulation has ended.",
-                nlText = "De simulatie is beëindigd.",
-            ) {
-                PrimaryButton(
-                    enText = "Start again",
-                    nlText = "Opnieuw starten",
-                    onClick = { onStartAgainClick() },
-                )
-            }
-
-            OrchestratorModelStatus.LoginRequired, OrchestratorModelStatus.LoggingIn -> MessageWithButton(
-                enText = "Log in to start this model.",
-                nlText = "Log in om dit model te starten.",
-            ) {
-                PrimaryButton(
-                    enText = "Log in",
-                    nlText = "Inloggen",
-                    enabled = status == OrchestratorModelStatus.LoginRequired,
-                    onClick = { onLogInClick() },
-                )
-            }
-
-            OrchestratorModelStatus.Forbidden -> SubHeaderText(
-                enText = "You don't have access to this model.",
-                nlText = "Je hebt geen toegang tot dit model.",
+    when (status) {
+        is OrchestratorModelStatus.Running -> Unit
+        OrchestratorModelStatus.Idle -> MessageWithButton(
+            enText = "Explore the model yourself.",
+            nlText = "Verken het model zelf.",
+        ) {
+            PrimaryButton(
+                enText = "Start simulation",
+                nlText = "Start simulatie",
+                onClick = { onStartClick() },
             )
+        }
 
-            is OrchestratorModelStatus.Failed -> Column(
-                modifier = Modifier.gap(0.5.cssRem).padding(1.cssRem),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                SubHeaderText(
-                    enText = "Failed to load model",
-                    nlText = "Laden van model mislukt",
-                )
-                P { Text(status.error) }
-            }
+        OrchestratorModelStatus.Loading -> Pending()
+        OrchestratorModelStatus.Ended -> MessageWithButton(
+            enText = "The simulation has ended.",
+            nlText = "De simulatie is beëindigd.",
+        ) {
+            PrimaryButton(
+                enText = "Start again",
+                nlText = "Opnieuw starten",
+                onClick = { onStartAgainClick() },
+            )
+        }
+
+        OrchestratorModelStatus.LoginRequired, OrchestratorModelStatus.LoggingIn -> MessageWithButton(
+            enText = "Log in to start this model.",
+            nlText = "Log in om dit model te starten.",
+        ) {
+            PrimaryButton(
+                enText = "Log in",
+                nlText = "Inloggen",
+                enabled = status == OrchestratorModelStatus.LoginRequired,
+                onClick = { onLogInClick() },
+            )
+        }
+
+        OrchestratorModelStatus.Forbidden -> SubHeaderText(
+            enText = "You don't have access to this model.",
+            nlText = "Je hebt geen toegang tot dit model.",
+        )
+
+        is OrchestratorModelStatus.Failed -> Column(
+            modifier = Modifier.fillMaxWidth().gap(0.5.cssRem),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            SubHeaderText(
+                enText = "Failed to load model",
+                nlText = "Laden van model mislukt",
+            )
+            P { Text(status.error) }
         }
     }
 }
 
 @Composable
-private fun MessageWithButton(enText: String, nlText: String, button: @Composable () -> Unit) {
+private fun MessageWithButton(
+    enText: String,
+    nlText: String,
+    button: @Composable () -> Unit
+) {
     Column(
-        modifier = Modifier.gap(1.cssRem).padding(1.cssRem),
+        modifier = Modifier.fillMaxWidth().gap(1.cssRem),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SubHeaderText(enText = enText, nlText = nlText)
