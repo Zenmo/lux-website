@@ -10,6 +10,8 @@ import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfil
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.empoweredDomain
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.nijmegenHengstdalMenuItem
 import energy.lux.frontend.domains.lux.widgets.headings.SubHeaderText
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 import energy.lux.frontend.core.models.ZenmoTeamMember
 import kotlin.uuid.Uuid
 
@@ -29,6 +31,13 @@ fun NijmegenHengstdal() {
         modelId = nijmegenHengstdalModel.modelId,
         introContent = {
             SubHeaderText(nijmegenHengstdalModel.label)
+        },
+        modelContent = {
+            OrchestratorModelEmbed(
+                model = OrchestratorModel.EMPOWERED,
+                title = nijmegenHengstdalModel.label,
+                posterUrl = nijmegenHengstdalModel.imageUrl,
+            )
         },
         footerContent = {
             ZenmoModellerProfileCard(ZenmoTeamMember.NAUD_LOOMANS)

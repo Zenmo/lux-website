@@ -1,0 +1,17 @@
+package energy.lux.frontend.domains.zenmo.widgets.orchestrator
+
+/**
+ * Models this site runs on the LUX Orchestrator, as listed in the orchestrator's models.yaml.
+ * zenmo-permissions has the same list and decides who may run them.
+ *
+ * @param modelId The model's container image
+ * @param versionId The image tag. Usually the latest build of the model's main branch.
+ */
+enum class OrchestratorModel(
+    val modelId: String,
+    val versionId: String = "main-latest",
+) {
+    EMPOWERED("ghcr.io/zenmo/empowered"),
+    GENIUS("ghcr.io/zenmo/genius"),
+    THREE_BO("ghcr.io/zenmo/3bo"),
+}

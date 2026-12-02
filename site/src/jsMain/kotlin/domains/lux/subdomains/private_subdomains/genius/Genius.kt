@@ -7,12 +7,14 @@ import energy.lux.frontend.components.layouts.PageLayout
 import energy.lux.frontend.components.widgets.ImageContent
 import energy.lux.frontend.domains.lux.core.model.subdomain.PrivateSubdomainModel
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
-import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.PrivateTwinModelPage
+import energy.lux.frontend.domains.lux.subdomains.components.SubdomainModelPage
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.components.GeniusHeader
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.components.GeniusIntroTextBlock
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.components.GeniusTextGrid
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.components.PartnerLogos
 import energy.lux.frontend.core.models.ZenmoTeamMember
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 
 @Composable
 fun Genius() {
@@ -21,10 +23,15 @@ fun Genius() {
         footer = {},
         title = "Genius"
     ) {
-        PrivateTwinModelPage(
-            entryPoint = PrivateSubdomainModel.GENIUS.entryPoint,
+        SubdomainModelPage(
             modelId = PrivateSubdomainModel.GENIUS.modelId,
-            imageUrl = "/lux/images/models/genius.png",
+            modelContent = {
+                OrchestratorModelEmbed(
+                    model = OrchestratorModel.GENIUS,
+                    title = PrivateSubdomainModel.GENIUS.label,
+                    posterUrl = "/lux/images/models/genius.png",
+                )
+            },
             introContent = { GeniusIntroTextBlock() },
             mediaContent = {
                 ImageContent(
