@@ -16,7 +16,8 @@ const configPerBranch = {
             // settings for static site compilation
             ZENMO_DOMAIN: "zenmo.com",
             LUX_DOMAIN,
-            ORCHESTRATOR_URL: "https://orchestrator.lux.energy",
+            // The production orchestrator isn't running yet, so production uses the test one for now.
+            ORCHESTRATOR_URL: "https://orchestrator.test.lux.energy",
             SUBDOMAIN_SEPARATOR: ".",
 
             // settings for Traefik
