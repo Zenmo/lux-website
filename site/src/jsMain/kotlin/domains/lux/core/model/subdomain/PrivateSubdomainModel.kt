@@ -23,7 +23,7 @@ enum class PrivateSubdomainModel(
     ),
     GENIUS(
         subdomain = "genius",
-        label = LocalizedText(nl = "Genius"),
+        label = LocalizedText(nl = "GENIUS"),
         imageUrl = "/lux/images/model_thumbnails/GENIUS5.jpg",
         entryPoint = "genius",
         modelId = Uuid.parse("42e7ad8d-102f-4a32-808c-65bdd646a52a"),

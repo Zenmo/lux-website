@@ -12,5 +12,6 @@ enum class OrchestratorModel(
     val versionId: String = "main-latest",
 ) {
     EMPOWERED("ghcr.io/zenmo/empowered"),
+    GENIUS("ghcr.io/zenmo/genius"),
     THREE_BO("ghcr.io/zenmo/3bo"),
 }
