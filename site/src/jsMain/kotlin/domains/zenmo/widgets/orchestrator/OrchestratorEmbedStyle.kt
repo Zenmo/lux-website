@@ -16,7 +16,7 @@ import org.jetbrains.compose.web.css.AlignSelf
 val OrchestratorEmbedWrapperStyle = CssStyle {
     base {
         Modifier
-            .width(100.percent)
+            .fillMaxWidth()
             .alignSelf(AlignSelf.Stretch)
             .padding(leftRight = 0.5.cssRem)
             // The ambient glow may spread past the sides of the page. Clip it there, so the page doesn't scroll sideways.
@@ -29,7 +29,7 @@ val OrchestratorEmbedStyle = CssStyle {
     base {
         Modifier
             .gap(0.5.cssRem)
-            .width(100.percent)
+            .fillMaxWidth()
             // 80vh tall at an 8:5 ratio is 128vh wide, which leaves room for the site header.
             .maxWidth(128.vh)
             .margin(leftRight = autoLength)
@@ -63,7 +63,7 @@ val OrchestratorAmbientStyle = CssStyle {
 val OrchestratorWindowStyle = CssStyle {
     base {
         Modifier
-            .width(100.percent)
+            .fillMaxWidth()
             .luxBorderRadius(LuxCornerRadius.lg)
             .overflow(Overflow.Hidden)
             .backgroundColor(SitePalette.light.background)
@@ -78,7 +78,7 @@ val OrchestratorWindowStyle = CssStyle {
 val OrchestratorTitleBarStyle = CssStyle {
     base {
         Modifier
-            .width(100.percent)
+            .fillMaxWidth()
             .display(DisplayStyle.Flex)
             .alignItems(AlignItems.Center)
             .gap(0.75.cssRem)
@@ -142,7 +142,7 @@ val OrchestratorFrameStyle = CssStyle {
     base {
         Modifier
             .position(Position.Relative)
-            .width(100.percent)
+            .fillMaxWidth()
             .aspectRatio(8, 5)
             .overflow(Overflow.Hidden)
     }
