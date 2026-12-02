@@ -29,6 +29,13 @@ external interface StartModelSessionOptions {
 
     /** Called when the model was stopped, for example with a button in the model */
     var onSessionEnded: (() -> Unit)?
+
+    /**
+     * Get an access token for the orchestrator from lux-website's backend, so users who are logged in here
+     * don't have to log in to the orchestrator again. Resolve to null when the user isn't logged in.
+     * Only called when the model needs a logged-in user and there is no orchestrator session yet.
+     */
+    var getAccessToken: (() -> Promise<String?>)?
 }
 
 external interface StartModelSessionResult {
@@ -46,3 +53,6 @@ external interface ActiveModelSession {
 
 /** Log in to the orchestrator in a popup. Call it from a click, or the browser blocks the popup. */
 external fun loginWithKeycloakPopup(orchestratorUrl: String): Promise<*>
+
+/** End the orchestrator session. It outlives the login on lux-website, so end it when the user logs out there. */
+external fun logoutOrchestratorSession(orchestratorUrl: String): Promise<*>
