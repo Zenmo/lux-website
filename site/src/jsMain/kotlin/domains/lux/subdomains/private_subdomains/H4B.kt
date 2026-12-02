@@ -11,7 +11,6 @@ import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.toAttrs
-import com.varabyte.kobweb.silk.components.graphics.Image
 import com.varabyte.kobweb.silk.components.layout.SimpleGrid
 import com.varabyte.kobweb.silk.components.layout.numColumns
 import com.varabyte.kobweb.silk.style.toModifier
@@ -23,12 +22,12 @@ import energy.lux.frontend.domains.lux.components.layout.LuxSubdomainPageLayout
 import energy.lux.frontend.domains.lux.core.model.subdomain.PrivateSubdomainModel
 import energy.lux.frontend.domains.lux.subdomains.components.SubdomainModelPage
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
-import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.BlurModelImageStyle
-import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.ProtectedWrapperStyle
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.GeniusPartners
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.components.PartnerLogoImage
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.majorGeniusPartners
 import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 import energy.lux.frontend.core.models.ZenmoTeamMember
 import energy.lux.frontend.theme.SitePalette
 import energy.lux.frontend.utils.PublicRes
@@ -73,30 +72,11 @@ fun H4B() {
                 )
             },
             modelContent = {
-                Box(
-                    modifier = Modifier
-                        .position(Position.Relative)
-                        .height(80.vh)
-                        .fillMaxWidth()
-                        .position(Position.Relative)
-                        .textAlign(TextAlign.Center),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        src = "/lux/images/models/genius.png",
-                        alt = "H4B model image",
-                        modifier = BlurModelImageStyle.toModifier()
-                            .fillMaxWidth()
-                    )
-                    Div(ProtectedWrapperStyle.toModifier().toAttrs()) {
-                        H3 {
-                            LangText(
-                                en = "Come back soon to see the model!",
-                                nl = "Kom binnenkort terug om het model te bekijken!"
-                            )
-                        }
-                    }
-                }
+                OrchestratorModelEmbed(
+                    model = OrchestratorModel.HEAT4BUILDINGS,
+                    title = h4b.label,
+                    posterUrl = "/lux/images/models/genius.png",
+                )
             },
             extraContent = { H4BPartners() },
             footerContent = { ZenmoModellerProfileCard(ZenmoTeamMember.BAS) }
