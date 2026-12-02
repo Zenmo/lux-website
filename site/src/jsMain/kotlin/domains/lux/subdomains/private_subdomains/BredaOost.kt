@@ -6,10 +6,12 @@ import energy.lux.frontend.components.widgets.MediaContentLayout
 import energy.lux.frontend.core.services.localization.LocalizedText
 import energy.lux.frontend.domains.lux.components.layout.LuxSubdomainPageLayout
 import energy.lux.frontend.domains.lux.core.model.subdomain.PrivateSubdomainModel
+import energy.lux.frontend.domains.lux.subdomains.components.SubdomainModelPage
 import energy.lux.frontend.domains.lux.subdomains.components.TextBlock
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
-import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.PrivateTwinModelPage
 import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 import energy.lux.frontend.core.models.ZenmoTeamMember
 import energy.lux.frontend.theme.SitePalette
 import org.jetbrains.compose.web.dom.P
@@ -20,10 +22,15 @@ fun BredaOost() {
     LuxSubdomainPageLayout(
         title = bredaOost.label.nl,
     ) {
-        PrivateTwinModelPage(
-            entryPoint = bredaOost.entryPoint,
+        SubdomainModelPage(
             modelId = bredaOost.modelId,
-            imageUrl = "/lux/images/models/breda-oost.png",
+            modelContent = {
+                OrchestratorModelEmbed(
+                    model = OrchestratorModel.THREE_BO,
+                    title = bredaOost.label,
+                    posterUrl = "/lux/images/models/breda-oost.png",
+                )
+            },
             introContent = {
                 MediaContentLayout(
                     imageUrl = bredaOost.imageUrl,
