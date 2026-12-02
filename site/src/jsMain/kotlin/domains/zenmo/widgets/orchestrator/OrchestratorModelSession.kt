@@ -3,8 +3,12 @@ package energy.lux.frontend.domains.zenmo.widgets.orchestrator
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import energy.lux.frontend.core.services.auth.UserService
+import js.coroutines.promise
 import js.objects.unsafeJso
+import js.promise.Promise
 import js.promise.catch
+import kotlinx.coroutines.GlobalScope
 import org.w3c.dom.HTMLElement
 
 sealed interface OrchestratorModelStatus {
@@ -33,6 +37,7 @@ class OrchestratorModelSession(
     private val modelId: String,
     private val versionId: String,
     private val orchestratorUrl: String,
+    private val userService: UserService = UserService(),
 ) {
     var status: OrchestratorModelStatus by mutableStateOf(OrchestratorModelStatus.Idle)
         private set
@@ -46,6 +51,7 @@ class OrchestratorModelSession(
     fun start(element: HTMLElement) {
         this.element = element
         val thisRun = ++run
+        activeSessions += this
         status = OrchestratorModelStatus.Loading
         // Remove what the previous run left behind.
         element.innerHTML = ""
@@ -55,6 +61,7 @@ class OrchestratorModelSession(
             this.modelId = this@OrchestratorModelSession.modelId
             this.versionId = this@OrchestratorModelSession.versionId
             this.element = element
+            getAccessToken = { GlobalScope.promise { userService.orchestratorAccessToken() } }
             onSessionEnded = {
                 if (thisRun == run) status = OrchestratorModelStatus.Ended
             }
@@ -93,24 +100,42 @@ class OrchestratorModelSession(
         }
     }
 
-    /** Stop the model's container. A start that is still busy is stopped when it finishes. */
-    fun stop() {
+    /**
+     * Stop the model's container. A start that is still busy is stopped when it finishes.
+     *
+     * @return Resolves when the orchestrator has stopped the container. Null when no model was running.
+     */
+    fun stop(): Promise<*>? {
         run++
+        activeSessions -= this
         // Nothing was started, so there is nothing to stop.
-        if (status == OrchestratorModelStatus.Idle) return
-        (status as? OrchestratorModelStatus.Running)?.session?.endLogged()
+        if (status == OrchestratorModelStatus.Idle) return null
+        val ending = (status as? OrchestratorModelStatus.Running)?.session?.endLogged()
         // When the browser restores this page from its back/forward cache, it should offer to start again
         // instead of showing the stopped model as if it were running.
         status = OrchestratorModelStatus.Ended
+        return ending
     }
 }
 
+// The sessions on this page that started a model, so that logging out can stop them.
+private val activeSessions = mutableSetOf<OrchestratorModelSession>()
+
+/**
+ * Stop the models on this page and wait until the orchestrator has stopped them.
+ * Call it when the user logs out, so the next user in this browser doesn't get the previous user's model.
+ */
+suspend fun stopAllModelSessions() {
+    activeSessions.toList()
+        .mapNotNull { it.stop() }
+        .forEach { it.await() }
+}
+
 /** End the session. A failure, like an unreachable orchestrator, is logged instead of thrown. */
-private fun ActiveModelSession.endLogged() {
+private fun ActiveModelSession.endLogged(): Promise<*> =
     endSession().catch { error ->
         console.warn("Failed to end the model session", error)
     }
-}
 
 private fun StartModelSessionResult.toStatus(): OrchestratorModelStatus {
     val session = session

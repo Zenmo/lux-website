@@ -13,4 +13,6 @@ enum class OrchestratorModel(
 ) {
     EMPOWERED("ghcr.io/zenmo/empowered"),
     HEAT4BUILDINGS("ghcr.io/zenmo/heat4buildings"),
+    GENIUS("ghcr.io/zenmo/genius"),
+    THREE_BO("ghcr.io/zenmo/3bo"),
 }

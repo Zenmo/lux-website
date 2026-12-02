@@ -19,17 +19,21 @@ fun OAuthHandler(
     baseUrl: String,
     clientId: String,
     clientSecret: String,
+    orchestratorClientId: String,
     persistence: InMemorySessionOAuthPersistence,
 ): RoutingHttpHandler {
     // the callback uri which is configured in our OAuth provider
     val callbackUri = Uri.of("$baseUrl/oauth/callback")
 
+    val keycloakBase = "https://keycloak.zenmo.com/realms/zenmo/protocol/openid-connect"
+    val keycloakTokenPath = "/token"
+
     // custom OAuth2 provider configuration
     val oauthProvider = OAuthProvider(
         OAuthProviderConfig(
-            authBase = Uri.of("https://keycloak.zenmo.com/realms/zenmo/protocol/openid-connect"),
+            authBase = Uri.of(keycloakBase),
             authPath = "/auth",
-            tokenPath = "/token",
+            tokenPath = keycloakTokenPath,
             credentials = Credentials(clientId, clientSecret),
         ),
         JavaHttpClient(),
@@ -39,6 +43,14 @@ fun OAuthHandler(
     )
 
     val userInfoController = UserInfoController(persistence::retrieveIdToken)
+    val orchestratorTokenController = OrchestratorTokenController(
+        accessTokenProvider = persistence::retrieveToken,
+        keycloakClient = JavaHttpClient(),
+        tokenUrl = keycloakBase + keycloakTokenPath,
+        clientId = clientId,
+        clientSecret = clientSecret,
+        orchestratorClientId = orchestratorClientId,
+    )
 
     return routes(
         callbackUri.path bind Method.GET to oauthProvider.callback,
@@ -55,5 +67,6 @@ fun OAuthHandler(
             Response(OK).body("logged out")
         },
         "/user-info".bind(Method.GET) to userInfoController::handler,
+        "/orchestrator-token".bind(Method.GET) to orchestratorTokenController::handler,
     )
 }

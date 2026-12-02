@@ -27,6 +27,7 @@ fun startServer() {
         baseUrl = config.baseUrl,
         clientId = config.clientId,
         clientSecret = config.clientSecret,
+        orchestratorClientId = config.orchestratorClientId,
         oAuthSessions,
     )
 
