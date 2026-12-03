@@ -27,6 +27,7 @@ import energy.lux.frontend.domains.zenmo.widgets.button.PrimaryButton
 import energy.lux.frontend.pages.SiteGlobals
 import energy.lux.frontend.protected.Pending
 import kotlinx.browser.document
+import kotlinx.browser.window
 import org.jetbrains.compose.web.attributes.ButtonType
 import org.jetbrains.compose.web.attributes.type
 import org.jetbrains.compose.web.css.Position
@@ -40,7 +41,8 @@ import org.w3c.dom.events.Event
  *
  * Until the model runs, a blurred screenshot with a message is shown, like [BlurredModelTeaser] on AnyLogic pages.
  * The model starts when the user clicks the start button, and its container is stopped when the user leaves the page
- * or closes the tab. For a private model the user is asked to log in first.
+ * or closes the tab. For a private model the user first goes to this website's login page,
+ * and when they come back the model starts by itself.
  *
  * @param posterUrl A screenshot of the model. Shown blurred until the model runs, and as a glow behind it.
  * @param title The model's name, shown in the bar above it
@@ -57,7 +59,17 @@ fun OrchestratorModelEmbed(
     }
     var modelElement by remember { mutableStateOf<HTMLElement?>(null) }
 
-    // The model starts from the play button. Here we only stop it when the user leaves.
+    // Coming back from the login page, which the user went to by starting this model.
+    val cameBackFromLogin = remember { window.location.hash == START_MODEL_FRAGMENT }
+    LaunchedEffect(modelElement) {
+        val element = modelElement ?: return@LaunchedEffect
+        if (!cameBackFromLogin || session.status != OrchestratorModelStatus.Idle) return@LaunchedEffect
+        // So that reloading the page doesn't start the model again.
+        window.history.replaceState(null, "", window.location.pathname + window.location.search)
+        session.start(element, goToLoginPage = false)
+    }
+
+    // The model starts from the play button, or right after logging in. Here we only stop it when the user leaves.
     DisposableEffect(session) {
         if (AppGlobals.isExporting) return@DisposableEffect onDispose {}
 
@@ -150,7 +162,12 @@ fun OrchestratorModelEmbed(
         if (!isRunning) {
             BlurredModelTeaser(imgUrl = posterUrl, alt = title?.en ?: "Model") {
                 ModelStatusMessage(
-                    status = status,
+                    // Don't show the start button for the moment before the model starts by itself.
+                    status = if (cameBackFromLogin && status == OrchestratorModelStatus.Idle) {
+                        OrchestratorModelStatus.Loading
+                    } else {
+                        status
+                    },
                     onStartClick = { modelElement?.let(session::start) },
                     onLogInClick = session::logIn,
                     onStartAgainClick = session::startAgain,
