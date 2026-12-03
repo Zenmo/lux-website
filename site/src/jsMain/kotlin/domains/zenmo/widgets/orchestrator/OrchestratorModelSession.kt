@@ -8,6 +8,7 @@ import js.coroutines.promise
 import js.objects.unsafeJso
 import js.promise.Promise
 import js.promise.catch
+import kotlinx.browser.window
 import kotlinx.coroutines.GlobalScope
 import org.w3c.dom.HTMLElement
 
@@ -17,9 +18,13 @@ sealed interface OrchestratorModelStatus {
     data object Loading : OrchestratorModelStatus
     class Running(val session: ActiveModelSession) : OrchestratorModelStatus
     data object Ended : OrchestratorModelStatus
-    /** The model is private and the user isn't logged in */
+    /**
+     * The model is private and the user isn't logged in.
+     * Usually [OrchestratorModelSession.start] sends them to the login page instead, so they only see this
+     * when they came back from it still not logged in, for example because they canceled.
+     */
     data object LoginRequired : OrchestratorModelStatus
-    /** The login popup is open */
+    /** Going to the login page */
     data object LoggingIn : OrchestratorModelStatus
     /** The user is logged in but has no access to this model */
     data object Forbidden : OrchestratorModelStatus
@@ -47,8 +52,14 @@ class OrchestratorModelSession(
     // Every start gets a new number. An answer that arrives after a newer start or a stop is for an old run.
     private var run = 0
 
-    /** Start the model and show it in [element]. */
-    fun start(element: HTMLElement) {
+    /**
+     * Start the model and show it in [element].
+     * When the model is private and the user isn't logged in, go to the login page, which comes back and starts the model.
+     *
+     * @param goToLoginPage False when the user just came back from the login page,
+     *                      so a failing login can't keep sending them back and forth.
+     */
+    fun start(element: HTMLElement, goToLoginPage: Boolean = true) {
         this.element = element
         val thisRun = ++run
         activeSessions += this
@@ -56,12 +67,19 @@ class OrchestratorModelSession(
         // Remove what the previous run left behind.
         element.innerHTML = ""
 
+        // Whether the user is logged in on this website.
+        // We only find out when the orchestrator asks for a token: for a private model without an orchestrator session.
+        var isLoggedInHere = false
         startModelSession(unsafeJso {
             this.orchestratorUrl = this@OrchestratorModelSession.orchestratorUrl
             this.modelId = this@OrchestratorModelSession.modelId
             this.versionId = this@OrchestratorModelSession.versionId
             this.element = element
-            getAccessToken = { GlobalScope.promise { userService.orchestratorAccessToken() } }
+            getAccessToken = {
+                GlobalScope.promise {
+                    userService.orchestratorAccessToken().also { isLoggedInHere = it != null }
+                }
+            }
             onSessionEnded = {
                 if (thisRun == run) status = OrchestratorModelStatus.Ended
             }
@@ -71,7 +89,11 @@ class OrchestratorModelSession(
                 result.session?.endLogged()
                 return@then
             }
-            status = result.toStatus()
+            if (result.status == "login_required" && !isLoggedInHere && goToLoginPage) {
+                logIn()
+                return@then
+            }
+            status = result.toStatus(isLoggedInHere)
             if (status is OrchestratorModelStatus.Failed) {
                 console.error("Unexpected result when starting model $modelId $versionId", result)
             }
@@ -86,18 +108,13 @@ class OrchestratorModelSession(
         element?.let(::start)
     }
 
-    /** Open the login popup, then start the model. Call it from a click, or the browser blocks the popup. */
+    /**
+     * Go to this website's login page. It comes back to this page with [START_MODEL_FRAGMENT],
+     * and then [OrchestratorModelEmbed] starts the model right away, so the user doesn't have to click start again.
+     */
     fun logIn() {
-        val thisRun = run
         status = OrchestratorModelStatus.LoggingIn
-        loginWithKeycloakPopup(orchestratorUrl).then {
-            // Don't start when the model was stopped while the popup was open.
-            if (thisRun == run) startAgain()
-        }.catch { error ->
-            // Also when the user closes the popup.
-            console.warn("Login did not complete", error)
-            if (thisRun == run) status = OrchestratorModelStatus.LoginRequired
-        }
+        window.location.href = userService.loginUrl(START_MODEL_FRAGMENT)
     }
 
     /**
@@ -118,6 +135,9 @@ class OrchestratorModelSession(
     }
 }
 
+/** Added to the page's URL when coming back from the login page, so the model starts without another click. */
+const val START_MODEL_FRAGMENT = "#startmodel"
+
 // The sessions on this page that started a model, so that logging out can stop them.
 private val activeSessions = mutableSetOf<OrchestratorModelSession>()
 
@@ -137,10 +157,14 @@ private fun ActiveModelSession.endLogged(): Promise<*> =
         console.warn("Failed to end the model session", error)
     }
 
-private fun StartModelSessionResult.toStatus(): OrchestratorModelStatus {
+/** @param isLoggedInHere The user is logged in on this website */
+private fun StartModelSessionResult.toStatus(isLoggedInHere: Boolean): OrchestratorModelStatus {
     val session = session
     return when {
         status == "started" && session != null -> OrchestratorModelStatus.Running(session)
+        // The orchestrator didn't accept this website's login. Logging in again won't help.
+        status == "login_required" && isLoggedInHere ->
+            OrchestratorModelStatus.Failed("The orchestrator did not accept your login")
         status == "login_required" -> OrchestratorModelStatus.LoginRequired
         status == "forbidden" -> OrchestratorModelStatus.Forbidden
         else -> OrchestratorModelStatus.Failed("The orchestrator answered with status \"$status\"")

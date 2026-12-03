@@ -15,10 +15,15 @@ class UserService(
     private val backendUrl: String = AppGlobals.getValue("BACKEND_URL"),
     private val orchestratorUrl: String = AppGlobals.getValue("ORCHESTRATOR_URL"),
 ) {
-    fun loginUrl(): String {
+    /**
+     * @param fragment Added to this page's URL to come back to after logging in, for example "#startmodel".
+     */
+    fun loginUrl(fragment: String? = null): String {
+        val redirectTo = URL(window.location.href)
+        if (fragment != null) redirectTo.hash = fragment
         val url = URL(backendUrl)
         url.pathname = "/login"
-        url.searchParams.set("redirect_to", window.location.href)
+        url.searchParams.set("redirect_to", redirectTo.toString())
         return url.toString()
     }
 
