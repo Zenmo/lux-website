@@ -5,6 +5,8 @@ import energy.lux.frontend.components.widgets.LangText
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.drechtsteden.components.DrechtstedenTwinModelPage
 import energy.lux.frontend.core.models.ZenmoTeamMember
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.P
 
@@ -58,6 +60,13 @@ fun DrechtstedenRegioIndex() {
                     )
                 }
             }
+        },
+        modelContent = {
+            OrchestratorModelEmbed(
+                model = OrchestratorModel.DRECHTSTEDEN,
+                title = drechtstedenResRegion.label,
+                posterUrl = drechtstedenResRegion.imageUrl,
+            )
         },
         footerContent = { ZenmoModellerProfileCard(ZenmoTeamMember.NAUD_LOOMANS) }
     )
