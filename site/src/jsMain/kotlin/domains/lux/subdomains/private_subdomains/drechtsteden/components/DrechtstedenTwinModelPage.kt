@@ -20,6 +20,7 @@ fun DrechtstedenTwinModelPage(
     twin: DrechtstedenTwinModelBase,
     introContent: @Composable () -> Unit = {},
     mediaContent: @Composable () -> Unit = {},
+    modelContent: @Composable () -> Unit = { DrechtstedenTwinModelEmbed(twin) },
     footerContent: @Composable () -> Unit,
 ) = SubdomainModelPage(
     modelId = twin.modelId,
@@ -35,24 +36,27 @@ fun DrechtstedenTwinModelPage(
             introContent()
         }
     },
-    modelContent = {
-        when (twin) {
-            is PublicDrechtstedenTwinModel -> {
-                AnyLogicEmbed(
-                    modelId = twin.modelId,
-                    apiKey = anyLogicPublicApiKey,
-                )
-            }
-
-            is DrechtstedenTwinModel -> {
-                ModelWrapper(
-                    imgUrl = twin.imageUrl,
-                    entryPoint = twin.entryPoint,
-                    modelId = twin.modelId,
-                )
-            }
-        }
-    },
+    modelContent = modelContent,
     mediaContent = mediaContent,
     footerContent = footerContent,
 )
+
+@Composable
+private fun DrechtstedenTwinModelEmbed(twin: DrechtstedenTwinModelBase) {
+    when (twin) {
+        is PublicDrechtstedenTwinModel -> {
+            AnyLogicEmbed(
+                modelId = twin.modelId,
+                apiKey = anyLogicPublicApiKey,
+            )
+        }
+
+        is DrechtstedenTwinModel -> {
+            ModelWrapper(
+                imgUrl = twin.imageUrl,
+                entryPoint = twin.entryPoint,
+                modelId = twin.modelId,
+            )
+        }
+    }
+}
