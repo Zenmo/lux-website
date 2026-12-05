@@ -3,7 +3,8 @@ package energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodv
 import androidx.compose.runtime.Composable
 import energy.lux.frontend.core.models.ZenmoTeamMember
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
-import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.PrivateTwinModelPage
+import energy.lux.frontend.domains.lux.subdomains.components.SubdomainModelPage
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.components.ModelWrapper
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodvalley.RegioFoodValleyTwinModel
 import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
 
@@ -15,11 +16,17 @@ fun RegioFoodValleyModelPage(
         HeaderText(text = twin.label)
     },
     mediaContent: @Composable () -> Unit = {},
-) = PrivateTwinModelPage(
-    entryPoint = twin.entryPoint,
+    modelContent: @Composable () -> Unit = {
+        ModelWrapper(
+            imgUrl = twin.imageUrl,
+            entryPoint = twin.entryPoint,
+            modelId = twin.modelId,
+        )
+    },
+) = SubdomainModelPage(
     modelId = twin.modelId,
-    imageUrl = twin.imageUrl,
     introContent = introContent,
+    modelContent = modelContent,
     mediaContent = mediaContent,
     footerContent = { ZenmoModellerProfileCard(websiteModeller) },
 )
