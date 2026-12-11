@@ -5,9 +5,9 @@ import energy.lux.frontend.components.widgets.ImageContent
 import energy.lux.frontend.domains.lux.core.model.subdomain.empowered
 import energy.lux.frontend.domains.lux.subdomains.components.SubdomainModelPage
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
-import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.bronckhorstMenuItem
+import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.afrikaanderbuurtMiddenMenuItem
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.nijmegenHengstdalMenuItem
-import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.bronckhorstModel
+import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.afrikaanderbuurtMiddenModel
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.empowered.components.EmpoweredHeader
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.empowered.components.EmpoweredTextGrid
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.empowered.components.LearnMoreAboutEmpowered
@@ -44,7 +44,7 @@ fun EmpoweredIndex() {
 private fun EmpoweredModels() {
     TwinModelsGrid(
         models = listOf(
-            bronckhorstModel.copy(url = bronckhorstMenuItem.route.path),
+            afrikaanderbuurtMiddenModel.copy(url = afrikaanderbuurtMiddenMenuItem.route.path),
             nijmegenHengstdalModel.copy(url = nijmegenHengstdalMenuItem.route.path),
         ),
     )
