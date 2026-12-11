@@ -1,3 +1,5 @@
 package energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodvalley.pages.regio
 
-val regioFoodValleyModels = regioFoodValleyRegioModels
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodvalley.pages.bedrijventerreinen.regioFoodValleyBusinessParkModels
+
+val regioFoodValleyModels = regioFoodValleyRegioModels + regioFoodValleyBusinessParkModels
