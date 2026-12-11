@@ -13,6 +13,7 @@ import energy.lux.frontend.domains.lux.subdomains.private_subdomains.drechtstede
 import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
 import energy.lux.frontend.domains.zenmo.widgets.anylogic.AnyLogicEmbed
 import energy.lux.frontend.domains.zenmo.widgets.anylogic.anyLogicPublicApiKey
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 import org.jetbrains.compose.web.css.cssRem
 
 @Composable
@@ -52,11 +53,20 @@ private fun DrechtstedenTwinModelEmbed(twin: DrechtstedenTwinModelBase) {
         }
 
         is DrechtstedenTwinModel -> {
-            ModelWrapper(
-                imgUrl = twin.imageUrl,
-                entryPoint = twin.entryPoint,
-                modelId = twin.modelId,
-            )
+            val orchestratorModel = twin.orchestratorModel
+            if (orchestratorModel != null) {
+                OrchestratorModelEmbed(
+                    model = orchestratorModel,
+                    title = twin.label,
+                    posterUrl = twin.imageUrl,
+                )
+            } else {
+                ModelWrapper(
+                    imgUrl = twin.imageUrl,
+                    entryPoint = twin.entryPoint,
+                    modelId = twin.modelId,
+                )
+            }
         }
     }
 }

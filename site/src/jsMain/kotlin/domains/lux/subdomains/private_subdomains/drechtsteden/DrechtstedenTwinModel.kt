@@ -11,6 +11,7 @@ import energy.lux.frontend.domains.lux.core.model.subdomain.PrivateSubdomainMode
 import energy.lux.frontend.domains.lux.core.toTwinModelCardItem
 import energy.lux.frontend.domains.lux.pages.application_fields.DrechtstedenProjectArea
 import energy.lux.frontend.domains.lux.pages.application_fields.LuxApplicationArea
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
 import kotlin.uuid.Uuid
 
 private val drechtstedenFullDomain = PrivateSubdomainModel.DRECHTSTEDEN.fullDomain
@@ -49,6 +50,8 @@ data class DrechtstedenTwinModel(
     override val entryPoint: String,
     override val modelId: Uuid = Uuid.NIL,
     override val pageComponent: @Composable () -> Unit,
+    /** When set, the page runs the model on the LUX Orchestrator instead of AnyLogic. */
+    val orchestratorModel: OrchestratorModel? = null,
 ) : DrechtstedenTwinModelBase, PrivateTwinModel
 
 fun DrechtstedenTwinModelBase.asRoutedMenuItem() =
