@@ -4,7 +4,7 @@ import energy.lux.frontend.core.models.MenuItem
 import energy.lux.frontend.core.models.RoutedMenuItem
 import energy.lux.frontend.core.services.localization.LocalizedText
 import energy.lux.frontend.domains.lux.core.model.subdomain.empowered
-import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.Bronckhorst
+import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.AfrikaanderbuurtMidden
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.NijmegenHengstdal
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.pages.empowered.EmpoweredIndex
 
@@ -15,10 +15,10 @@ val empoweredHomeMenuItem = MenuItem.Simple(
         pageComponent = { EmpoweredIndex() })
 )
 
-val bronckhorstMenuItem = MenuItem.Simple(
+val afrikaanderbuurtMiddenMenuItem = MenuItem.Simple(
     RoutedMenuItem(
-        label = LocalizedText("Bronckhorst", "Bronckhorst"),
-        pageComponent = { Bronckhorst() })
+        label = LocalizedText("Afrikaanderbuurt-Midden", "Afrikaanderbuurt-Midden"),
+        pageComponent = { AfrikaanderbuurtMidden() })
 )
 
 val nijmegenHengstdalMenuItem = MenuItem.Simple(
@@ -29,6 +29,6 @@ val nijmegenHengstdalMenuItem = MenuItem.Simple(
 
 val empoweredMenuItems = listOf(
     empoweredHomeMenuItem,
-    bronckhorstMenuItem,
+    afrikaanderbuurtMiddenMenuItem,
     nijmegenHengstdalMenuItem
 )

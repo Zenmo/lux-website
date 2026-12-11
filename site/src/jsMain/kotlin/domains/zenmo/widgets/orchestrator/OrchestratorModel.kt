@@ -11,7 +11,8 @@ enum class OrchestratorModel(
     val modelId: String,
     val versionId: String = "main-latest",
 ) {
-    EMPOWERED("ghcr.io/zenmo/empowered"),
+    EMPOWERED_HENGSTDAL("empowered_hengstdal"),
+    EMPOWERED_AFRIKAANDERBUURT_MIDDEN("empowered_afrikaanderbuurt_midden"),
     FOODVALLEY("ghcr.io/zenmo/foodvalley"),
     HEAT4BUILDINGS("ghcr.io/zenmo/heat4buildings"),
     GENIUS("ghcr.io/zenmo/genius"),
