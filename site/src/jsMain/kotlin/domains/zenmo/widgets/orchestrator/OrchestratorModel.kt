@@ -15,6 +15,7 @@ enum class OrchestratorModel(
     EMPOWERED_AFRIKAANDERBUURT_MIDDEN("empowered_afrikaanderbuurt_midden"),
     FASTNED("ghcr.io/zenmo/fastned"),
     FOODVALLEY("ghcr.io/zenmo/foodvalley"),
+    HARSELAAR_ZUID("ghcr.io/zenmo/harselaar-zuid"),
     HEAT4BUILDINGS("ghcr.io/zenmo/heat4buildings"),
     GENIUS("ghcr.io/zenmo/genius"),
     THREE_BO("ghcr.io/zenmo/3bo"),
