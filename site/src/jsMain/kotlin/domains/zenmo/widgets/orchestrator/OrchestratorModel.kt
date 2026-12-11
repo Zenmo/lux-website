@@ -13,6 +13,7 @@ enum class OrchestratorModel(
 ) {
     EMPOWERED_HENGSTDAL("empowered_hengstdal"),
     EMPOWERED_AFRIKAANDERBUURT_MIDDEN("empowered_afrikaanderbuurt_midden"),
+    FASTNED("ghcr.io/zenmo/fastned"),
     FOODVALLEY("ghcr.io/zenmo/foodvalley"),
     HEAT4BUILDINGS("ghcr.io/zenmo/heat4buildings"),
     GENIUS("ghcr.io/zenmo/genius"),
