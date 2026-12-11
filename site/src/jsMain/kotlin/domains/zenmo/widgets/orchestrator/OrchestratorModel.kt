@@ -16,7 +16,6 @@ enum class OrchestratorModel(
     FASTNED("ghcr.io/zenmo/fastned"),
     FOODVALLEY("ghcr.io/zenmo/foodvalley"),
     HEAT4BUILDINGS("ghcr.io/zenmo/heat4buildings"),
-    JOULE4JOULE("ghcr.io/zenmo/joule4joule"),
     GENIUS("ghcr.io/zenmo/genius"),
     THREE_BO("ghcr.io/zenmo/3bo"),
     DRECHTSTEDEN("drechtsteden_res"),
