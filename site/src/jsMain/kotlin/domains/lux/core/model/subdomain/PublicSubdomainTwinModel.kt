@@ -21,6 +21,14 @@ val empowered = PublicSubdomainTwinModel(
     applicationArea = LuxApplicationArea.LUX_NEIGHBOURHOOD
 )
 
+val joule4joule = PublicSubdomainTwinModel(
+    subdomain = "joule4joule",
+    label = LocalizedText("Joule4Joule"),
+    imageUrl = "/lux/images/joule4joule/huizen-met-zonnepanelen.jpeg",
+    modelId = Uuid.NIL,
+    applicationArea = LuxApplicationArea.LUX_NEIGHBOURHOOD
+)
+
 val brabant = PublicSubdomainTwinModel(
     subdomain = "brabant",
     label = LocalizedText(en = "Brabant", nl = "Brabant"),
@@ -109,6 +117,7 @@ val veenendaal = PublicSubdomainTwinModel(
 
 val publicSubdomainModels = listOf(
     empowered,
+    joule4joule,
     brabant,
     nederland,
     hilversum,
