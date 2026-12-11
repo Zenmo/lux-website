@@ -116,6 +116,13 @@ enum class PrivateSubdomainModel(
         modelId = Uuid.parse("74a84d14-6351-499a-af7e-08d9064836cc"),
         applicationArea = LuxApplicationArea.LUX_ENERGY_HUB,
     ),
+    FASTNED(
+        subdomain = "fastned",
+        label = LocalizedText(nl = "Fastned"),
+        imageUrl = "/lux/images/model_thumbnails/fastned.jpeg",
+        entryPoint = "fastned",
+        applicationArea = LuxApplicationArea.LUX_BUSINESS,
+    ),
     H4B(
         subdomain = "h4b",
         label = LocalizedText(nl = "Heat4Buildings"),
