@@ -17,4 +17,8 @@ enum class OrchestratorModel(
     GENIUS("ghcr.io/zenmo/genius"),
     THREE_BO("ghcr.io/zenmo/3bo"),
     DRECHTSTEDEN("drechtsteden_res"),
+    OSS_ELZENBURG_DE_GEER("oss_elzenburg_de_geer"),
+    OSS_VORSTENGRAFDONK("oss_vorstengrafdonk"),
+    OSS_MOLENEIND("oss_moleneind"),
+    OSS_EUTERPEPARK("oss_euterpepark"),
 }
