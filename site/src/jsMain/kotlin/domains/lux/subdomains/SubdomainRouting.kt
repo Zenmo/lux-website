@@ -61,6 +61,7 @@ fun LuxSubdomainRoutingComponent(subdomain: String) {
         PrivateSubdomainModel.SLOTERDIJK -> Sloterdijk()
         PrivateSubdomainModel.BREDA_OOST -> BredaOost()
         PrivateSubdomainModel.PURE_ENERGIE -> PureEnergie()
+        PrivateSubdomainModel.FASTNED -> Fastned()
         PrivateSubdomainModel.H4B -> H4B()
         PrivateSubdomainModel.REGIOFOODVALLEY -> RegioFoodValleyRouting()
         empowered -> EmpoweredRouting()

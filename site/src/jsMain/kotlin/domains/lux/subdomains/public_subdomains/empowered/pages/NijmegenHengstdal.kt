@@ -34,7 +34,7 @@ fun NijmegenHengstdal() {
         },
         modelContent = {
             OrchestratorModelEmbed(
-                model = OrchestratorModel.EMPOWERED,
+                model = OrchestratorModel.EMPOWERED_HENGSTDAL,
                 title = nijmegenHengstdalModel.label,
                 posterUrl = nijmegenHengstdalModel.imageUrl,
             )
