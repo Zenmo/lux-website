@@ -10,6 +10,7 @@ import energy.lux.frontend.domains.lux.subdomains.private_subdomains.oss.ossRout
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodvalley.regioFoodValleyRoutes
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.brabant.brabantRoutes
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.empoweredMenuItems
+import energy.lux.frontend.domains.lux.subdomains.public_subdomains.joule4joule.joule4jouleMenuItems
 import energy.lux.frontend.domains.zenmo.sections.nav_header.zenmoHomeMenuItem
 import energy.lux.frontend.domains.zenmo.sections.nav_header.zenmoNavMenu
 import energy.lux.frontend.pages.SiteGlobals
@@ -69,6 +70,7 @@ private fun subdomainPaths(model: SubdomainTwinModel): List<String> = when (mode
     PrivateSubdomainModel.OSS -> localized(ossRoutes().paths())
     PrivateSubdomainModel.REGIOFOODVALLEY -> localized(regioFoodValleyRoutes().paths())
     empowered -> localized(empoweredMenuItems.asRoutes().paths())
+    joule4joule -> localized(joule4jouleMenuItems.asRoutes().paths())
     brabant -> localized(brabantRoutes().paths())
     // Subdomains without a router show the same page on every path.
     // Links point to /nl/ and /en/, so render those too, not only "/".
