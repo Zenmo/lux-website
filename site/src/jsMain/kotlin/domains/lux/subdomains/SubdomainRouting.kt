@@ -5,6 +5,7 @@ import energy.lux.frontend.components.widgets.UnknownDomain
 import energy.lux.frontend.domains.lux.core.model.subdomain.PrivateSubdomainModel
 import energy.lux.frontend.domains.lux.core.model.subdomain.subdomainModels
 import energy.lux.frontend.domains.lux.core.model.subdomain.empowered
+import energy.lux.frontend.domains.lux.core.model.subdomain.joule4joule
 import energy.lux.frontend.domains.lux.core.model.subdomain.brabant
 import energy.lux.frontend.domains.lux.core.model.subdomain.nederland
 import energy.lux.frontend.domains.lux.core.model.subdomain.hilversum
@@ -36,6 +37,7 @@ import energy.lux.frontend.domains.lux.subdomains.public_subdomains.Vruchtenbuur
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.amersfoort.Amersfoort
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.brabant.BrabantRouting
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.empowered.EmpoweredRouting
+import energy.lux.frontend.domains.lux.subdomains.public_subdomains.joule4joule.Joule4JouleRouting
 
 
 /**
@@ -65,6 +67,7 @@ fun LuxSubdomainRoutingComponent(subdomain: String) {
         PrivateSubdomainModel.H4B -> H4B()
         PrivateSubdomainModel.REGIOFOODVALLEY -> RegioFoodValleyRouting()
         empowered -> EmpoweredRouting()
+        joule4joule -> Joule4JouleRouting()
         brabant -> BrabantRouting()
         nederland -> NederlandIndex()
         hilversum -> HilversumIndex()
