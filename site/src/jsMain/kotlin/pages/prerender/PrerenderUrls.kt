@@ -6,6 +6,7 @@ import energy.lux.frontend.core.models.asRoutes
 import energy.lux.frontend.domains.lux.core.model.subdomain.*
 import energy.lux.frontend.domains.lux.sections.nav_header.luxNavMenu
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.drechtsteden.drechtstedenRoutes
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.h4b.h4bMenuItems
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.oss.ossRoutes
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodvalley.regioFoodValleyRoutes
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.brabant.brabantRoutes
@@ -67,6 +68,7 @@ private fun zenmoPaths(): List<String> =
 /** Keep in sync with LuxSubdomainRoutingComponent. */
 private fun subdomainPaths(model: SubdomainTwinModel): List<String> = when (model) {
     PrivateSubdomainModel.DRECHTSTEDEN -> localized(drechtstedenRoutes().paths())
+    PrivateSubdomainModel.H4B -> localized(h4bMenuItems.asRoutes().paths())
     PrivateSubdomainModel.OSS -> localized(ossRoutes().paths())
     PrivateSubdomainModel.REGIOFOODVALLEY -> localized(regioFoodValleyRoutes().paths())
     empowered -> localized(empoweredMenuItems.asRoutes().paths())
