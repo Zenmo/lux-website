@@ -1,10 +1,9 @@
-package energy.lux.frontend.domains.lux.subdomains.private_subdomains
+package energy.lux.frontend.domains.lux.subdomains.private_subdomains.h4b.pages
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.ObjectFit
 import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.css.TextTransform
-import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
@@ -18,70 +17,88 @@ import com.zenmo.web.zenmo.theme.font.HeaderTextStyle
 import com.zenmo.web.zenmo.theme.font.TextStyle
 import energy.lux.frontend.components.widgets.ImageContent
 import energy.lux.frontend.components.widgets.LangText
-import energy.lux.frontend.domains.lux.components.layout.LuxSubdomainPageLayout
+import energy.lux.frontend.components.widgets.SectionContainer
+import energy.lux.frontend.core.models.ZenmoTeamMember
 import energy.lux.frontend.domains.lux.core.model.subdomain.PrivateSubdomainModel
 import energy.lux.frontend.domains.lux.subdomains.components.SubdomainModelPage
 import energy.lux.frontend.domains.lux.subdomains.components.ZenmoModellerProfileCard
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.GeniusPartners
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.components.PartnerLogoImage
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.majorGeniusPartners
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.h4b.meemortelMenuItem
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.h4b.roosendaalWouwMenuItem
+import energy.lux.frontend.domains.lux.widgets.TwinModelsGrid
 import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
-import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
-import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
-import energy.lux.frontend.core.models.ZenmoTeamMember
+import energy.lux.frontend.domains.lux.widgets.headings.SubHeaderText
 import energy.lux.frontend.theme.SitePalette
 import energy.lux.frontend.utils.PublicRes
-import org.jetbrains.compose.web.css.*
+import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.keywords.auto
+import org.jetbrains.compose.web.css.percent
+import org.jetbrains.compose.web.css.px
+import org.jetbrains.compose.web.css.rgba
 import org.jetbrains.compose.web.dom.*
 
 @Composable
-fun H4B() {
+fun H4BIndex() {
     val h4b = PrivateSubdomainModel.H4B
-    LuxSubdomainPageLayout(
-        title = h4b.label.nl,
-    ) {
-        SubdomainModelPage(
-            modelId = h4b.modelId,
-            introContent = {
-                Column {
-                    H1(
-                        TextStyle.toModifier(HeaderTextStyle)
-                            .fontFamily(PublicRes.FontFamilies.HOLON_LINE)
-                            .textTransform(TextTransform.None)
-                            .color(SitePalette.light.primary)
-                            .toAttrs()
-                    ) {
-                        HeaderText(
-                            nlText = "H4B - ",
-                        )
-                        Text(" ${h4b.label.nl} ")
-                    }
-                    H4BText()
+    SubdomainModelPage(
+        modelId = h4b.modelId,
+        introContent = {
+            Column {
+                H1(
+                    TextStyle.toModifier(HeaderTextStyle)
+                        .fontFamily(PublicRes.FontFamilies.HOLON_LINE)
+                        .textTransform(TextTransform.None)
+                        .color(SitePalette.light.primary)
+                        .toAttrs()
+                ) {
+                    HeaderText(
+                        nlText = "H4B - ",
+                    )
+                    Text(" ${h4b.label.nl} ")
                 }
+                H4BText()
+            }
 
-            },
-            mediaContent = {
-                ImageContent(
-                    imageUrl = "/lux/images/Schermafbeelding.jpg",
-                    alt = "H4B image",
-                    modifier = Modifier
-                        .width(80.percent)
-                        .height(auto)
-                        .objectFit(ObjectFit.Contain)
+        },
+        mediaContent = {
+        },
+        modelContent = {
+            SectionContainer(
+                modifier = Modifier.background(SitePalette.light.overlay)
+            ) {
+                SubHeaderText(
+                    enText = "Explore the models",
+                    nlText = "Ontdek de modellen"
                 )
-            },
-            modelContent = {
-                OrchestratorModelEmbed(
-                    model = OrchestratorModel.HEAT4BUILDINGS,
-                    title = h4b.label,
-                    posterUrl = "/lux/images/models/genius.png",
-                )
-            },
-            extraContent = { H4BPartners() },
-            footerContent = { ZenmoModellerProfileCard(ZenmoTeamMember.BAS) }
-        )
-    }
+                H4BModels()
+            }
+        },
+        extraContent = {
+            ImageContent(
+                imageUrl = "/lux/images/Schermafbeelding.jpg",
+                alt = "H4B image",
+                modifier = Modifier
+                    .width(80.percent)
+                    .height(auto)
+                    .objectFit(ObjectFit.Contain)
+            )
+
+            H4BPartners()
+        },
+        footerContent = { ZenmoModellerProfileCard(ZenmoTeamMember.BAS) }
+    )
+}
+
+@Composable
+private fun H4BModels() {
+    TwinModelsGrid(
+        models = listOf(
+            meemortelModel.copy(url = meemortelMenuItem.route.path),
+            roosendaalWouwModel.copy(url = roosendaalWouwMenuItem.route.path),
+        ),
+    )
 }
 
 @Composable

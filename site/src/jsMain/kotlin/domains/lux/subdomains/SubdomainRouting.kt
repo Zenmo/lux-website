@@ -21,6 +21,7 @@ import energy.lux.frontend.domains.lux.core.model.subdomain.veenendaal
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.*
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.drechtsteden.DrechtstedenRouting
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.genius.Genius
+import energy.lux.frontend.domains.lux.subdomains.private_subdomains.h4b.H4BRouting
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.oss.OssRouting
 import energy.lux.frontend.domains.lux.subdomains.private_subdomains.regiofoodvalley.RegioFoodValleyRouting
 import energy.lux.frontend.domains.lux.subdomains.public_subdomains.BunderbuurtenIndex
@@ -64,7 +65,7 @@ fun LuxSubdomainRoutingComponent(subdomain: String) {
         PrivateSubdomainModel.BREDA_OOST -> BredaOost()
         PrivateSubdomainModel.PURE_ENERGIE -> PureEnergie()
         PrivateSubdomainModel.FASTNED -> Fastned()
-        PrivateSubdomainModel.H4B -> H4B()
+        PrivateSubdomainModel.H4B -> H4BRouting()
         PrivateSubdomainModel.REGIOFOODVALLEY -> RegioFoodValleyRouting()
         empowered -> EmpoweredRouting()
         joule4joule -> Joule4JouleRouting()
