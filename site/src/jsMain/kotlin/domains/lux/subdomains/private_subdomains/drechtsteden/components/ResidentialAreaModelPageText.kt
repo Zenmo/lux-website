@@ -1,5 +1,6 @@
 package energy.lux.frontend.domains.lux.subdomains.private_subdomains.drechtsteden.components
 
+import energy.lux.frontend.domains.lux.subdomains.components.FeatureItem
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.ui.Modifier
