@@ -8,7 +8,7 @@
         "test": "karma start karma.config.cjs"
     },
     "dependencies": {
-        "@maptiler/sdk": "4.0.1",
+        "@maptiler/sdk": "5.0.0",
         "@turf/helpers": "^7.3.5",
         "@turf/union": "^7.3.5"
     },
