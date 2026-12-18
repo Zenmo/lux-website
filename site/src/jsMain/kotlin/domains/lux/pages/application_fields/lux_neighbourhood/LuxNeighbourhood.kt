@@ -2,7 +2,6 @@ package energy.lux.frontend.domains.lux.pages.application_fields.lux_neighbourho
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.foundation.layout.Column
-import com.varabyte.kobweb.framework.annotations.DelicateApi
 import energy.lux.frontend.core.services.localization.LocalizedText
 import energy.lux.frontend.domains.lux.core.model.subdomain.bunderbuurten
 import energy.lux.frontend.domains.lux.core.model.subdomain.demoNeighbourhoodModel
@@ -17,25 +16,26 @@ import energy.lux.frontend.domains.lux.pages.application_fields.components.Peter
 import energy.lux.frontend.domains.lux.pages.application_fields.lux_neighbourhood.components.LuxNeighbourhoodFacts
 import energy.lux.frontend.domains.lux.pages.application_fields.lux_neighbourhood.components.NeighbourhoodHero
 import energy.lux.frontend.domains.lux.pages.application_fields.lux_neighbourhood.components.RealDataSimulation
-import energy.lux.frontend.domains.lux.pages.application_fields.lux_neighbourhood.components.WhatLuxNeighbourhoodSolves
 import energy.lux.frontend.domains.lux.pages.application_fields.lux_neighbourhood.components.get_lux_neighbourhood.GetLuxNeighbourhoodSection
-import energy.lux.frontend.domains.zenmo.widgets.anylogic.AnyLogicEmbed
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 
 
-@OptIn(DelicateApi::class)
 @Composable
 fun LuxNeighbourhood() {
     val applicationArea = LuxApplicationArea.LUX_NEIGHBOURHOOD
     Column {
         NeighbourhoodHero()
         RealDataSimulation()
-        WhatLuxNeighbourhoodSolves()
+        // WhatLuxNeighbourhoodSolves() is hidden until there is a fitting version of it.
         LuxNeighbourhoodFacts()
         LuxPageDemoSection(
             applicationArea = applicationArea,
             modelContent = {
-                AnyLogicEmbed(
-                    modelId = demoNeighbourhoodModel.modelId
+                OrchestratorModelEmbed(
+                    model = OrchestratorModel.LUX_DEMO_WOONWIJK,
+                    title = demoNeighbourhoodModel.label,
+                    posterUrl = demoNeighbourhoodModel.imageUrl,
                 )
             },
             movieContent = {

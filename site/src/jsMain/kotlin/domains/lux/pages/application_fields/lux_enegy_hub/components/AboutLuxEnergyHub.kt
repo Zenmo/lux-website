@@ -24,7 +24,8 @@ import energy.lux.frontend.domains.lux.pages.application_fields.components.Appli
 import energy.lux.frontend.domains.lux.pages.application_fields.components.LuxPageDemoSection
 import energy.lux.frontend.domains.lux.styles.secondaryGradientBackground
 import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
-import energy.lux.frontend.domains.zenmo.widgets.anylogic.AnyLogicEmbed
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModel
+import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelEmbed
 import energy.lux.frontend.theme.SitePalette
 import energy.lux.frontend.theme.styles.LuxCornerRadius
 import energy.lux.frontend.theme.styles.luxBorderRadius
@@ -59,8 +60,10 @@ fun AboutLuxEnergyHub() {
                 )
             },
             modelContent = {
-                AnyLogicEmbed(
-                    modelId = demoEnergyHubModel.modelId
+                OrchestratorModelEmbed(
+                    model = OrchestratorModel.LUX_DEMO_BEDRIJVENTERREIN,
+                    title = demoEnergyHubModel.label,
+                    posterUrl = demoEnergyHubModel.imageUrl,
                 )
             },
         )
