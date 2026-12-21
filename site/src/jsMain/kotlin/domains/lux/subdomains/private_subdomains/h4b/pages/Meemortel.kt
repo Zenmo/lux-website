@@ -17,7 +17,7 @@ import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelE
 
 val meemortelModel = TwinModelCardItem(
     label = meemortelMenuItem.route.label,
-    imageUrl = "/lux/images/models/genius.png",
+    imageUrl = "/lux/images/h4b/meemortel.jpeg",
     url = localizedUrl(h4bDomain, meemortelMenuItem.route.path),
     applicationArea = PrivateSubdomainModel.H4B.applicationArea,
     isPrivate = PrivateSubdomainModel.H4B.isPrivate
