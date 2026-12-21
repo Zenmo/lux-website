@@ -17,7 +17,7 @@ import energy.lux.frontend.domains.zenmo.widgets.orchestrator.OrchestratorModelE
 
 val selwerdModel = TwinModelCardItem(
     label = selwerdMenuItem.route.label,
-    imageUrl = "/lux/images/joule4joule/j4j_lux.png",
+    imageUrl = "/lux/images/joule4joule/selwerd.jpeg",
     url = localizedUrl(joule4jouleDomain, selwerdMenuItem.route.path),
     applicationArea = joule4joule.applicationArea,
     isPrivate = joule4joule.isPrivate
