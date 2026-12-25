@@ -1,4 +1,4 @@
-package energy.lux.frontend.domains.lux.subdomains.private_subdomains.drechtsteden.components
+package energy.lux.frontend.domains.lux.subdomains.components
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.OverflowWrap
@@ -10,7 +10,7 @@ import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.graphics.lightened
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import energy.lux.frontend.core.services.localization.LocalizedText
-import energy.lux.frontend.domains.lux.widgets.headings.HeaderText
+import energy.lux.frontend.domains.lux.widgets.headings.SubHeaderText
 import energy.lux.frontend.theme.SitePalette
 import energy.lux.frontend.theme.styles.LuxCornerRadius
 import energy.lux.frontend.theme.styles.luxBorderRadius
@@ -46,9 +46,8 @@ fun FeatureItem(
             Modifier.fillMaxSize(),
             contentAlignment = Alignment.CenterStart
         ) {
-            HeaderText(
-                enText = text.en,
-                nlText = text.nl,
+            SubHeaderText(
+                text = text,
                 modifier = Modifier
                     .fontSize(1.cssRem)
                     .overflowWrap(OverflowWrap.Anywhere),
