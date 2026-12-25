@@ -11,6 +11,9 @@ enum class OrchestratorModel(
     val modelId: String,
     val versionId: String = "main-latest",
 ) {
+    LUX_DEMO_BEDRIJVENTERREIN("lux_demo_bedrijventerrein", versionId = "latest"),
+    LUX_DEMO_WOONWIJK("lux_demo_woonwijk", versionId = "latest"),
+    LUX_DEMO_REGIO("lux_demo_regio", versionId = "latest"),
     EMPOWERED_HENGSTDAL("empowered_hengstdal"),
     EMPOWERED_AFRIKAANDERBUURT_MIDDEN("empowered_afrikaanderbuurt_midden"),
     FASTNED("ghcr.io/zenmo/fastned"),
